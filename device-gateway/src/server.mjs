@@ -1,5 +1,5 @@
 import http from "node:http";
-import { randomBytes, timingSafeEqual } from "node:crypto";
+import { randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 
 const HOST = process.env.GATEWAY_HOST || "127.0.0.1";
 const PORT = Number(process.env.GATEWAY_PORT || 8787);
@@ -32,12 +32,7 @@ const readJson = async (req, limit = 4096) => {
   }
 };
 
-const newCode = () => String(cryptoRandomInt(100000, 1000000));
-const cryptoRandomInt = (min, max) => {
-  const range = max - min;
-  const bytes = randomBytes(4).readUInt32BE(0);
-  return min + (bytes % range);
-};
+const newCode = () => String(randomInt(100000, 1000000));
 const safeEqual = (a, b) => {
   const left = Buffer.from(String(a));
   const right = Buffer.from(String(b));
@@ -51,7 +46,7 @@ const cleanupExpired = () => {
   }
 };
 
-const server = http.createServer(async (req, res) => {
+const handleRequest = async (req, res) => {
   cleanupExpired();
   const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
 
@@ -113,6 +108,14 @@ const server = http.createServer(async (req, res) => {
   }
 
   return json(res, 404, { error: "not_found" });
+};
+
+const server = http.createServer((req, res) => {
+  handleRequest(req, res).catch((error) => {
+    if (res.headersSent) return res.destroy();
+    const status = Number.isInteger(error.status) ? error.status : 500;
+    return json(res, status, { error: status === 500 ? "internal_error" : error.message });
+  });
 });
 
 server.listen(PORT, HOST, () => {
