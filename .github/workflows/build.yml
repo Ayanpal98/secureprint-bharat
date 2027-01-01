@@ -1,9 +1,9 @@
 name: Build and typecheck
 on:
   pull_request:
-    branches: [main]
+    branches: [main, "milestone-2/**"]
   push:
-    branches: [main, "milestone-1/**", "milestone-2/**"]
+    branches: [main, "milestone-1/**", "milestone-2/**", "milestone-3/**"]
 
 permissions:
   contents: read
@@ -20,7 +20,10 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22.13.1
-      - name: Install dependencies
+      - name: Install frontend dependencies
         run: npm install --no-audit --no-fund
       - name: Build application
         run: npm run build
+      - name: Check local gateway syntax
+        working-directory: device-gateway
+        run: npm run check
