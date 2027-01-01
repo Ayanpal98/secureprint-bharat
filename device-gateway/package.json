@@ -1,0 +1,14 @@
+{
+  "name": "secureprint-local-gateway",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Database-free local kiosk pairing and document-intake gateway foundation",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "check": "node --check src/server.mjs"
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}
