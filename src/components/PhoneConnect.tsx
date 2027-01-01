@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { CheckCircle2, LockKeyhole, QrCode, Smartphone, Wifi, ShieldCheck, FileText, ArrowRight, RefreshCw } from 'lucide-react';
+import { CheckCircle2, LockKeyhole, QrCode, Smartphone, Wifi, ShieldCheck, ArrowRight, RefreshCw } from 'lucide-react';
 
 export default function PhoneConnect() {
   const [paired, setPaired] = useState(false);
-  const [code, setCode] = useState('482916');
+  const code = '482916';
   const [entered, setEntered] = useState('');
   const [fileName, setFileName] = useState('');
   const [sent, setSent] = useState(false);
