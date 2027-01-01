@@ -1,6 +1,3 @@
-import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist';
-import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-GlobalWorkerOptions.workerSrc = pdfWorker;
 export const MAX_PDF_BYTES = 5 * 1024 * 1024;
 export async function inspectPdf(file: File): Promise<number> {
   if (!file.name.toLowerCase().endsWith('.pdf') || (file.type && file.type !== 'application/pdf')) throw new Error('Please select a PDF document.');
@@ -8,7 +5,12 @@ export async function inspectPdf(file: File): Promise<number> {
   const bytes = await file.arrayBuffer();
   if (new TextDecoder().decode(bytes.slice(0, 5)) !== '%PDF-') throw new Error('This file does not have a valid PDF signature.');
   try {
-    const loadingTask = getDocument({ data: new Uint8Array(bytes) });
+    const [pdfjs, workerModule] = await Promise.all([
+      import('pdfjs-dist'),
+      import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+    ]);
+    pdfjs.GlobalWorkerOptions.workerSrc = workerModule.default;
+    const loadingTask = pdfjs.getDocument({ data: new Uint8Array(bytes) });
     let pageCount = 0;
     try {
       const document = await loadingTask.promise;
