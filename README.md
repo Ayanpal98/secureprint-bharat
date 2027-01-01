@@ -1,35 +1,72 @@
-# SecurePrint — Privacy-First Printing Kiosks for India 🖨️🇮🇳
+# SecurePrint Bharat
 
-SecurePrint is a web-based presentation and interactive frontend demo for a hardware/software kiosk framework engineered to address standard document exposure vulnerabilities at public printing stalls across India. It provides local clients with cryptographic file safety, WhatsApp integration, document retrieval via government-backed services, automated visual status verification, and instant local hardware shredding protocols.
+**Privacy-first self-service document printing platform — structured prototype.**
 
-🌐 **[Live Demo Interactive Link](https://secureprint-bharat-gamma.vercel.app/)** *(Update this link after activating GitHub Pages)*
+SecurePrint Bharat is being developed as a connected platform for customer-facing print kiosks, operations management, remote document intake and secure printer-device orchestration.
 
----
+🌐 **Current deployment:** https://secureprint-bharat-gamma.vercel.app/  
+📦 **Repository:** https://github.com/Ayanpal98/secureprint-bharat
 
-## ✨ Features Highlighted in Kiosk Interface
+## Current status
 
-- **🔒 Direct Cryptographic Uploads:** Upload local desktop documents securely into an ephemeral storage window backed by local client encryption badges.
-- **💬 Secure WhatsApp Print-Line:** Replicates a conversational utility interface where customers drop files over a WhatsApp simulation chat to obtain uniquely timed secure print release keys.
-- **🆔 Native DigiLocker Verification Module:** Features a functional OTP simulator and document index UI mock to preview pull requests from India's official digital wallet infrastructure safely.
-- **📜 Stamp Duty / E-Stamp Integration:** Simulated fields mapping regional input filters to calculate explicit state duty fees automatically.
-- **📲 Dynamic UPI Interface:** Real-time countdown clock alerts and simulated canvas QR generation frameworks mirroring cross-platform instant bank collections.
-- **🛡️ Immediate Digital Erasure Logs:** Emits a physical-looking "Erasure Certificate" on successful sequence close to assure developers and shoppers that internal disk sectors have systematically zeroed all user data properties.
+The repository is being reorganized from a single-file HTML concept demo into a modular React + TypeScript + Vite application.
 
----
+### Milestone 1 prototype surfaces
+- **Overview:** sample operational metrics, recent jobs and device summary.
+- **Print jobs:** searchable local sample job records.
+- **Kiosk devices:** illustrative device inventory and health states.
+- **Privacy center:** privacy design baseline with clear implementation status.
+- **Kiosk simulator:** local sample customer journey that can add a job to the in-memory dashboard.
 
-## 🏗️ Architecture & Component Design
+> **Prototype disclosure:** All metrics, transactions, device states and kiosk actions are simulated. The application does not upload or store customer documents, collect payments, communicate with WhatsApp or DigiLocker, control physical printers, or perform verified deletion. No compliance certification is implied.
 
-The platform uses a modular web layout designed for responsiveness and visual clarity:
-- **Typography & Brand Alignment:** Blends typography styles `Syne` and `DM Sans` with standard country colors (Saffron and India Green accents) for intuitive native alignment.
-- **Interactive Script Controller:** Controls views inside a sticky CSS phone shell frame representing a kiosk touchscreen unit.
-- **State Engines:** Includes event routines controlling file properties, timer sequences, and responsive text summaries.
+## Tech stack
 
----
+- React 18
+- TypeScript
+- Vite
+- Lucide React
+- Custom responsive CSS
 
-## 🛠️ Quick Installation Guide
+## Run locally
 
-No compilation software, Node dependencies, or setup engines are needed to run or verify this package locally:
+Requirements: Node.js 20 or later.
 
-1. **Clone the project repository:**
-   ```bash
-   git clone [https://github.com/yourusername/secure-print-kiosk.git](https://github.com/yourusername/secure-print-kiosk.git)
+    npm install
+    npm run dev
+
+Create a production build:
+
+    npm run build
+    npm run preview
+
+## Project structure
+
+    .
+    ├── docs/
+    │   ├── ARCHITECTURE.md
+    │   └── PRODUCT_PLAN.md
+    ├── src/
+    │   ├── App.tsx
+    │   ├── main.tsx
+    │   └── styles.css
+    ├── index.html
+    ├── package.json
+    ├── tsconfig.app.json
+    ├── tsconfig.json
+    ├── vercel.json
+    └── vite.config.ts
+
+## Roadmap
+
+1. Product foundation and honest interactive prototype.
+2. Document intake, PDF processing and print-job orchestration.
+3. Identity, sandbox payments and verified print release.
+4. Privacy lifecycle, cleanup evidence and security review.
+5. Authenticated device agent and controlled physical kiosk pilot.
+
+See [Product Plan](docs/PRODUCT_PLAN.md) and [Architecture](docs/ARCHITECTURE.md).
+
+## Product truth policy
+
+Use precise labels: **Implemented**, **Prototype**, **Planned**, **Integrated** and **Certified**. Do not describe simulated workflows as live integrations. Do not claim document erasure without verified evidence from the storage or device layer.
