@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import PrintIntake from './components/PrintIntake';
+import PhoneConnect from './components/PhoneConnect';
 import type { ReactNode } from 'react';
 import { Activity, ArrowUpRight, Bell, Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Clock3, CloudUpload, CreditCard, FileCheck2, FileText, Fingerprint, HardDrive, LayoutDashboard, LifeBuoy, LockKeyhole, Menu, MoreHorizontal, Plus, Printer, QrCode, RefreshCw, Search, Settings2, ShieldCheck, ShieldEllipsis, Smartphone, Sparkles, Wifi, X, Zap } from 'lucide-react';
 
-type View = 'overview' | 'jobs' | 'devices' | 'privacy' | 'kiosk' | 'intake';
+type View = 'overview' | 'jobs' | 'devices' | 'privacy' | 'kiosk' | 'intake' | 'connect';
 type JobStatus = 'Completed' | 'Printing' | 'Queued' | 'Failed';
 type Job = { id: string; document: string; kiosk: string; time: string; pages: number; amount: number; status: JobStatus };
 const initialJobs: Job[] = [
@@ -20,6 +21,7 @@ const navigation: { id: View; label: string; icon: typeof LayoutDashboard }[] = 
   { id: 'privacy', label: 'Privacy center', icon: ShieldCheck },
   { id: 'kiosk', label: 'Kiosk simulator', icon: Smartphone },
   { id: 'intake', label: 'Document intake', icon: CloudUpload },
+  { id: 'connect', label: 'Phone ↔ kiosk Wi-Fi', icon: Wifi },
 ];
 
 function Status({ value }: { value: JobStatus | 'Online' | 'Attention' }) {
@@ -66,6 +68,7 @@ function App() {
         {view === 'privacy' && <Privacy/>}
         {view === 'kiosk' && <Kiosk step={step} setStep={setStep} file={file} setFile={setFile} copies={copies} setCopies={setCopies} mode={mode} setMode={setMode} addJob={addJob} notify={notify}/>}
         {view === 'intake' && <PrintIntake notify={notify}/>}
+        {view === 'connect' && <PhoneConnect/>}
       </div>
     </main>
     {toast && <div className="toast"><CheckCircle2 size={17}/>{toast}</div>}
