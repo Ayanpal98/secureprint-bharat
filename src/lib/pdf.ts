@@ -8,9 +8,14 @@ export async function inspectPdf(file: File): Promise<number> {
   const bytes = await file.arrayBuffer();
   if (new TextDecoder().decode(bytes.slice(0, 5)) !== '%PDF-') throw new Error('This file does not have a valid PDF signature.');
   try {
-    const document = await getDocument({ data: new Uint8Array(bytes) }).promise;
-    const pageCount = document.numPages;
-    await document.destroy();
+    const loadingTask = getDocument({ data: new Uint8Array(bytes) });
+    let pageCount = 0;
+    try {
+      const document = await loadingTask.promise;
+      pageCount = document.numPages;
+    } finally {
+      await loadingTask.destroy();
+    }
     if (pageCount < 1 || pageCount > 200) throw new Error('This document must contain between 1 and 200 pages.');
     return pageCount;
   } catch (error) {
