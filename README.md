@@ -4,7 +4,7 @@
 
 SecurePrint Bharat is being developed as a connected platform for customer-facing print kiosks, operations management, remote document intake and secure printer-device orchestration.
 
-🌐 **Current deployment:** https://secureprint-bharat-gamma.vercel.app/  
+🌐 **Current production deployment:** https://secureprint-bharat.vercel.app/  
 📦 **Repository:** https://github.com/Ayanpal98/secureprint-bharat
 
 ## Current status
@@ -30,7 +30,7 @@ The repository is being reorganized from a single-file HTML concept demo into a 
 
 ## Run locally
 
-Requirements: Node.js 20 or later.
+Requirements: Node.js 22.13 or later.
 
     npm install
     npm run dev
