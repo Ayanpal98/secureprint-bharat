@@ -34,3 +34,46 @@
 .intake-config{padding:13px;border:1px solid #f0dfbd;background:#fff8ed;border-radius:10px;color:#80571e;font-size:12px;line-height:1.55;margin:14px 0}
 @media(max-width:900px){.intake-grid{grid-template-columns:1fr}.intake-preview iframe{height:430px}}
 @media(max-width:560px){.intake-panel{padding:16px}.intake-fields{grid-template-columns:1fr}.intake-drop{padding:20px}.intake-preview iframe{height:360px}}
+
+/* SecurePrint Connect — phone-to-kiosk Wi-Fi pairing concept */
+.connect-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr);gap:18px;align-items:stretch}
+.connect-panel,.connect-phone-panel{padding:22px}
+.connect-kiosk-head{display:flex;align-items:center;gap:12px;padding-bottom:18px;border-bottom:1px solid #edf0ed}
+.connect-device-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:11px;background:#edf5ef;color:#397451}
+.connect-kiosk-head>div:nth-child(2){flex:1}
+.connect-kiosk-head h2,.phone-title h2{font:700 14px Manrope,sans-serif;margin:0;color:#26372c}
+.connect-kiosk-head p{font-size:10px;color:#87938a;margin:4px 0 0}
+.connect-pair-card{display:grid;grid-template-columns:145px 1fr;gap:20px;align-items:center;padding:22px 0}
+.qr-placeholder{height:145px;border:1px solid #e2e9e3;background:repeating-linear-gradient(45deg,#f5f8f5,#f5f8f5 6px,#fff 6px,#fff 12px);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:#315f43}
+.qr-placeholder span{font-size:8px;letter-spacing:1.5px;font-weight:800}
+.field-label{display:block;font-size:8px;letter-spacing:1px;font-weight:800;color:#87938a;margin-bottom:7px}
+.ssid{display:block;font:700 14px ui-monospace,monospace;color:#264b35;margin:0 0 15px;overflow-wrap:anywhere}
+.pair-code{display:block;font:800 27px Manrope,sans-serif;letter-spacing:5px;color:#1e6745}
+.connect-pair-card p,.connect-muted{font-size:10px;line-height:1.65;color:#87938a;margin:9px 0 0}
+.connect-steps{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.connect-steps>div{display:flex;align-items:center;gap:9px;background:#f7f9f7;border:1px solid #edf1ed;border-radius:8px;padding:11px}
+.connect-steps b{font:800 11px Manrope,sans-serif;color:#b18b4b}
+.connect-steps span{font-size:10px;line-height:1.4;color:#65736a}
+.phone-title{display:flex;align-items:center;gap:10px;color:#3f7955;padding-bottom:17px;border-bottom:1px solid #edf0ed}
+.phone-title .eyebrow{margin-bottom:4px}
+.connect-muted{margin:16px 0 20px}
+.connect-code-input{width:100%;border:1px solid #dfe6e0;border-radius:9px;padding:14px;text-align:center;letter-spacing:8px;font:800 20px ui-monospace,monospace;color:#264b35;outline:0}
+.connect-code-input:focus{border-color:#70a180;box-shadow:0 0 0 3px #70a18020}
+.connect-phone-panel .btn.wide{margin-top:14px}
+.connect-foot{display:flex;align-items:center;gap:7px;font-size:9px;color:#9aa49e;margin:14px 0 0}
+.paired-banner{display:flex;align-items:center;gap:8px;background:#edf6ef;color:#2f7448;border:1px solid #dcecdf;border-radius:8px;padding:10px;font-size:10px;font-weight:700;margin-top:15px}
+.connect-file-input{width:100%;font-size:11px;color:#647168}
+.connect-privacy{display:flex;align-items:flex-start;gap:9px;padding:12px;background:#f2f7f3;border:1px solid #e3ede5;border-radius:8px;margin-top:16px;color:#477b57}
+.connect-privacy span{display:flex;flex-direction:column;gap:4px}
+.connect-privacy b{font-size:10px}
+.connect-privacy small{font-size:9px;line-height:1.5;color:#829087}
+.sent-state{text-align:center;padding:24px 4px 4px;color:#43865a}
+.sent-state h3{font:700 15px Manrope,sans-serif;color:#2d4435;margin:12px 0 6px}
+.sent-state>b{font-size:11px;color:#637268;overflow-wrap:anywhere}
+.sent-state p{font-size:10px;line-height:1.6;color:#849087}
+.privacy-strip{display:flex;align-items:flex-start;gap:12px;padding:16px;background:#1b392a;border-radius:10px;color:#e2c17d;margin-top:18px}
+.privacy-strip>div{display:flex;flex-direction:column;gap:5px}
+.privacy-strip b{font-size:11px;color:#fff}
+.privacy-strip span{font-size:10px;line-height:1.65;color:#c1d0c5}
+@media(max-width:900px){.connect-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.connect-panel,.connect-phone-panel{padding:15px}.connect-pair-card{grid-template-columns:1fr;justify-items:center;text-align:center}.connect-pair-card>div:last-child{width:100%;text-align:left}.connect-steps{grid-template-columns:1fr}.connect-kiosk-head .status{display:none}}
