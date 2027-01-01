@@ -1,131 +1,20 @@
 import http from "node:http";
 import { randomBytes, randomInt, timingSafeEqual } from "node:crypto";
-
-const HOST = process.env.GATEWAY_HOST || "127.0.0.1";
-const PORT = Number(process.env.GATEWAY_PORT || 8787);
-const SESSION_TTL_MS = 3 * 60 * 1000;
-const MAX_DOCUMENT_BYTES = 15 * 1024 * 1024;
-const sessions = new Map();
-
-const json = (res, status, body, extraHeaders = {}) => {
-  res.writeHead(status, {
-    "content-type": "application/json; charset=utf-8",
-    "cache-control": "no-store",
-    "x-content-type-options": "nosniff",
-    ...extraHeaders,
-  });
-  res.end(JSON.stringify(body));
-};
-
-const readJson = async (req, limit = 4096) => {
-  const chunks = [];
-  let size = 0;
-  for await (const chunk of req) {
-    size += chunk.length;
-    if (size > limit) throw Object.assign(new Error("Request body too large"), { status: 413 });
-    chunks.push(chunk);
-  }
-  try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
-  } catch {
-    throw Object.assign(new Error("Invalid JSON body"), { status: 400 });
-  }
-};
-
-const newCode = () => String(randomInt(100000, 1000000));
-const safeEqual = (a, b) => {
-  const left = Buffer.from(String(a));
-  const right = Buffer.from(String(b));
-  return left.length === right.length && timingSafeEqual(left, right);
-};
-
-const cleanupExpired = () => {
-  const now = Date.now();
-  for (const [id, session] of sessions) {
-    if (session.expiresAt <= now) sessions.delete(id);
-  }
-};
-
-const handleRequest = async (req, res) => {
-  cleanupExpired();
-  const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
-
-  if (req.method === "GET" && url.pathname === "/health") {
-    return json(res, 200, { ok: true, service: "secureprint-local-gateway", mode: "local-development", activeSessions: sessions.size });
-  }
-
-  if (req.method === "POST" && url.pathname === "/api/sessions") {
-    const id = randomBytes(12).toString("hex");
-    const code = newCode();
-    const expiresAt = Date.now() + SESSION_TTL_MS;
-    sessions.set(id, { code, token: null, expiresAt, document: null, state: "waiting_for_phone" });
-    return json(res, 201, { sessionId: id, pairingCode: code, expiresAt, expiresInSeconds: SESSION_TTL_MS / 1000 });
-  }
-
-  const pairMatch = url.pathname.match(/^\/api\/sessions\/([a-f0-9]{24})\/pair$/);
-  if (req.method === "POST" && pairMatch) {
-    const session = sessions.get(pairMatch[1]);
-    if (!session) return json(res, 404, { error: "session_not_found_or_expired" });
-    const body = await readJson(req);
-    if (!safeEqual(body.code || "", session.code)) return json(res, 401, { error: "invalid_pairing_code" });
-    if (session.token) return json(res, 409, { error: "session_already_paired" });
-    session.token = randomBytes(32).toString("base64url");
-    session.code = null;
-    session.state = "paired";
-    return json(res, 200, { paired: true, accessToken: session.token, expiresAt: session.expiresAt });
-  }
-
-  const docMatch = url.pathname.match(/^\/api\/sessions\/([a-f0-9]{24})\/document$/);
-  if (req.method === "PUT" && docMatch) {
-    const session = sessions.get(docMatch[1]);
-    if (!session) return json(res, 404, { error: "session_not_found_or_expired" });
-    const supplied = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
-    if (!session.token || !safeEqual(supplied, session.token)) return json(res, 401, { error: "unauthorized" });
-    if (session.document) return json(res, 409, { error: "document_already_received" });
-    if (Number(req.headers["content-length"] || 0) > MAX_DOCUMENT_BYTES) return json(res, 413, { error: "document_too_large" });
-
-    const chunks = [];
-    let size = 0;
-    for await (const chunk of req) {
-      size += chunk.length;
-      if (size > MAX_DOCUMENT_BYTES) return json(res, 413, { error: "document_too_large" });
-      chunks.push(chunk);
-    }
-    const document = Buffer.concat(chunks);
-    if (document.length < 5 || document.subarray(0, 5).toString("ascii") !== "%PDF-") {
-      return json(res, 415, { error: "pdf_required" });
-    }
-    session.document = document;
-    session.state = "document_received";
-    return json(res, 202, { received: true, bytes: document.length, state: session.state });
-  }
-
-  if (req.method === "DELETE" && url.pathname.startsWith("/api/sessions/")) {
-    const id = url.pathname.split("/")[3];
-    if (!sessions.has(id)) return json(res, 404, { error: "session_not_found_or_expired" });
-    sessions.delete(id);
-    return json(res, 200, { closed: true });
-  }
-
-  return json(res, 404, { error: "not_found" });
-};
-
-const server = http.createServer((req, res) => {
-  handleRequest(req, res).catch((error) => {
-    if (res.headersSent) return res.destroy();
-    const status = Number.isInteger(error.status) ? error.status : 500;
-    return json(res, status, { error: status === 500 ? "internal_error" : error.message });
-  });
-});
-
-server.listen(PORT, HOST, () => {
-  process.stdout.write(`SecurePrint local gateway listening on http://${HOST}:${PORT}\n`);
-});
-
-const shutdown = () => {
-  for (const session of sessions.values()) session.document = null;
-  sessions.clear();
-  server.close(() => process.exit(0));
-};
-process.on("SIGINT", shutdown);
-process.on("SIGTERM", shutdown);
+const HOST=process.env.GATEWAY_HOST||"127.0.0.1",PORT=Number(process.env.GATEWAY_PORT||8787),TTL=180000,LIMIT=15*1024*1024;
+const origins=new Set((process.env.GATEWAY_ALLOWED_ORIGINS||"http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173").split(",").map(x=>x.trim()).filter(Boolean)),sessions=new Map();
+const json=(res,status,data)=>{res.writeHead(status,{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"});res.end(JSON.stringify(data));};
+const equal=(a,b)=>{const x=Buffer.from(String(a||"")),y=Buffer.from(String(b||""));return x.length===y.length&&timingSafeEqual(x,y);};
+const auth=(req,token)=>equal((req.headers.authorization||"").replace(/^Bearer\s+/i,""),token);
+const server=http.createServer(async(req,res)=>{for(const[id,s]of sessions)if(s.expiresAt<=Date.now()){s.document=null;sessions.delete(id);}
+ const origin=req.headers.origin;if(origin&&origins.has(origin)){res.setHeader("access-control-allow-origin",origin);res.setHeader("vary","Origin");res.setHeader("access-control-allow-methods","GET, POST, PUT, DELETE, OPTIONS");res.setHeader("access-control-allow-headers","authorization, content-type");res.setHeader("access-control-max-age","300");}
+ if(req.method==="OPTIONS")return res.writeHead(origin&&!origins.has(origin)?403:204).end();
+ const url=new URL(req.url||"/",`http://${req.headers.host||"localhost"}`);
+ if(req.method==="GET"&&url.pathname==="/health")return json(res,200,{ok:true,service:"secureprint-local-gateway",mode:"local-development",activeSessions:sessions.size});
+ if(req.method==="POST"&&url.pathname==="/api/sessions"){const id=randomBytes(12).toString("hex"),code=String(randomInt(100000,1000000)),kioskToken=randomBytes(32).toString("base64url"),expiresAt=Date.now()+TTL;sessions.set(id,{code,kioskToken,phoneToken:null,expiresAt,document:null,state:"waiting_for_phone"});return json(res,201,{sessionId:id,pairingCode:code,kioskToken,expiresAt,expiresInSeconds:180});}
+ const sm=url.pathname.match(/^\/api\/sessions\/([a-f0-9]{24})$/);if(sm&&(req.method==="GET"||req.method==="DELETE")){const s=sessions.get(sm[1]);if(!s)return json(res,404,{error:"session_not_found_or_expired"});if(!auth(req,s.kioskToken))return json(res,401,{error:"unauthorized"});if(req.method==="GET")return json(res,200,{state:s.state,documentReceived:Boolean(s.document),bytes:s.document?.length||0,expiresAt:s.expiresAt});s.document=null;sessions.delete(sm[1]);return json(res,200,{closed:true});}
+ const pm=url.pathname.match(/^\/api\/sessions\/([a-f0-9]{24})\/pair$/);if(req.method==="POST"&&pm){const s=sessions.get(pm[1]);if(!s)return json(res,404,{error:"session_not_found_or_expired"});if(s.phoneToken)return json(res,409,{error:"session_already_paired"});const chunks=[];let size=0;for await(const c of req){size+=c.length;if(size>4096)return json(res,413,{error:"request_too_large"});chunks.push(c);}let body;try{body=JSON.parse(Buffer.concat(chunks).toString("utf8"));}catch{return json(res,400,{error:"invalid_json_body"});}if(!equal(body.code,s.code))return json(res,401,{error:"invalid_pairing_code"});s.phoneToken=randomBytes(32).toString("base64url");s.code=null;s.state="paired";return json(res,200,{paired:true,accessToken:s.phoneToken,expiresAt:s.expiresAt});}
+ const dm=url.pathname.match(/^\/api\/sessions\/([a-f0-9]{24})\/document$/);if(dm&&req.method==="PUT"){const s=sessions.get(dm[1]);if(!s)return json(res,404,{error:"session_not_found_or_expired"});if(!s.phoneToken||!auth(req,s.phoneToken))return json(res,401,{error:"unauthorized"});if(s.document)return json(res,409,{error:"document_already_received"});const chunks=[];let size=0;for await(const c of req){size+=c.length;if(size>LIMIT)return json(res,413,{error:"document_too_large"});chunks.push(c);}const pdf=Buffer.concat(chunks);if(pdf.length<5||pdf.subarray(0,5).toString("ascii")!=="%PDF-")return json(res,415,{error:"pdf_required"});s.document=pdf;s.state="document_received";return json(res,202,{received:true,bytes:pdf.length,state:s.state});}
+ if(dm&&req.method==="GET"){const s=sessions.get(dm[1]);if(!s)return json(res,404,{error:"session_not_found_or_expired"});if(!auth(req,s.kioskToken))return json(res,401,{error:"unauthorized"});if(!s.document)return json(res,404,{error:"document_not_received"});res.writeHead(200,{"content-type":"application/pdf","content-length":s.document.length,"cache-control":"no-store","content-disposition":"attachment; filename=secureprint-received.pdf","x-content-type-options":"nosniff"});return res.end(s.document);}
+ return json(res,404,{error:"not_found"});});
+server.listen(PORT,HOST,()=>process.stdout.write(`SecurePrint local gateway listening on http://${HOST}:${PORT}\n`));
+const stop=()=>{for(const s of sessions.values())s.document=null;sessions.clear();server.close(()=>process.exit(0));};process.on("SIGINT",stop);process.on("SIGTERM",stop);
