@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Activity, ArrowDownRight, ArrowUpRight, Bell, Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Clock3, CloudUpload, CreditCard, FileCheck2, FileText, Fingerprint, HardDrive, LayoutDashboard, LifeBuoy, LockKeyhole, Menu, MoreHorizontal, Plus, Printer, QrCode, RefreshCw, Search, Settings2, ShieldCheck, ShieldEllipsis, Smartphone, Sparkles, Wifi, X, Zap } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Activity, ArrowUpRight, Bell, Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Clock3, CloudUpload, CreditCard, FileCheck2, FileText, Fingerprint, HardDrive, LayoutDashboard, LifeBuoy, LockKeyhole, Menu, MoreHorizontal, Plus, Printer, QrCode, RefreshCw, Search, Settings2, ShieldCheck, ShieldEllipsis, Smartphone, Sparkles, Wifi, X, Zap } from 'lucide-react';
 
 type View = 'overview' | 'jobs' | 'devices' | 'privacy' | 'kiosk';
 type JobStatus = 'Completed' | 'Printing' | 'Queued' | 'Failed';
@@ -22,7 +23,7 @@ const navigation: { id: View; label: string; icon: typeof LayoutDashboard }[] = 
 function Status({ value }: { value: JobStatus | 'Online' | 'Attention' }) {
   return <span className={'status ' + value.toLowerCase()}><i />{value}</span>;
 }
-function Heading({ eyebrow, title, description, action }: { eyebrow: string; title: string; description: string; action?: React.ReactNode }) {
+function Heading({ eyebrow, title, description, action }: { eyebrow: string; title: string; description: string; action?: ReactNode }) {
   return <div className="page-heading"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1><p>{description}</p></div>{action}</div>;
 }
 function App() {
